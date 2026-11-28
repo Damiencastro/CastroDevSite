@@ -58,3 +58,4 @@ Opening a pull request deploys the branch to a temporary preview URL. Merging to
 | [Operations](docs/operations.md) | How the site is built, deployed, and configured, and how to roll back |
 | [Decisions](docs/decisions.md) | The significant technical choices and the reasoning behind each |
 | [Security audit](docs/security-audit.md) | A review of the deploy and hosting setup, with planned fixes |
+| [Roadmap](docs/roadmap.md) | The planned work, in phases and in order |

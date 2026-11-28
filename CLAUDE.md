@@ -12,6 +12,7 @@ Read these before making non-trivial changes:
 - `docs/operations.md`: build, deploy pipeline, secrets, Firebase setup
 - `docs/decisions.md`: why things are the way they are
 - `docs/security-audit.md`: known gaps in the deploy setup and their planned fixes
+- `docs/roadmap.md`: planned work, in phases and in order
 
 ## Commands
 
