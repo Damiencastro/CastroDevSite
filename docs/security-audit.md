@@ -11,18 +11,18 @@ Nothing found is an active leak or breach. A scan of the full git history found 
 | # | Finding | Priority | Status |
 | --- | --- | --- | --- |
 | 1 | `main` is unprotected and every push deploys | High | Open |
-| 2 | Deploy key is handed to an action pinned to a movable tag | High | Open |
+| 2 | Deploy key is handed to an action pinned to a movable tag | High | Fixed |
 | 3 | Deploy credential is a long-lived key with unreviewed roles | High | Open |
 | 4 | Firestore rules are not version controlled | High | Open |
-| 5 | Merge workflow does not declare token permissions | Medium | Open |
-| 6 | No tests or dependency checks in CI, and Dependabot is off | Medium | Open |
-| 7 | No security response headers | Medium | Open |
+| 5 | Merge workflow does not declare token permissions | Medium | Fixed |
+| 6 | No tests or dependency checks in CI, and Dependabot is off | Medium | Partly fixed |
+| 7 | No security response headers | Medium | Partly fixed |
 | 8 | Pull request previews use the production backend | Medium | Open |
-| 9 | Secrets are interpolated directly into a shell script | Medium | Open |
+| 9 | Secrets are interpolated directly into a shell script | Medium | Fixed |
 | 10 | API key restrictions and App Check are unverified | Medium | Open |
 | 11 | Public config is stored as secrets | Low | Open |
 | 12 | Dependency advisories and a pre-release dependency | Low | Open |
-| 13 | Deploys are not serialized, and docs changes deploy | Low | Open |
+| 13 | Deploys are not serialized, and docs changes deploy | Low | Fixed |
 | 14 | Leftover `.gitignore` entry | Low | Open |
 
 ## High priority
@@ -38,6 +38,8 @@ Nothing found is an active leak or breach. A scan of the full git history found 
 `FirebaseExtended/action-hosting-deploy@v0` receives the service account key. `@v0` is a tag the action's maintainers can repoint at any time, so a compromise of that repository would run attacker code with the key. The same applies, with less at stake, to `actions/checkout@v4` and `actions/setup-node@v4`.
 
 **Fix:** pin each action to a full commit SHA, with the version in a trailing comment. Dependabot can keep the pins current.
+
+**Status:** fixed on 2026-11-28. All five actions in the two workflows are pinned to commit SHAs, and `dependabot.yml` covers `github-actions`.
 
 ### 3. Deploy credential is a long-lived key with unreviewed roles
 
@@ -59,17 +61,23 @@ The PR workflow limits `GITHUB_TOKEN`. The merge workflow does not, so it gets t
 
 **Fix:** add a `permissions:` block granting `contents: read` and `checks: write`.
 
+**Status:** fixed on 2026-11-28. The merge workflow declares `checks: write` and `contents: read`. The repository default was also checked and is read-only.
+
 ### 6. No tests or dependency checks in CI, and Dependabot is off
 
 A failing test does not block a deploy. Dependabot alerts are disabled and there is no `dependabot.yml`, so vulnerable dependencies go unreported.
 
 **Fix:** run `ng test` before the build step. Enable Dependabot alerts and security updates, and add a `dependabot.yml` covering `npm` and `github-actions`.
 
+**Status:** partly fixed on 2026-11-28. Both workflows run the tests before the build, and `dependabot.yml` is in place. Still open: Dependabot alerts and security updates are off in the repository settings.
+
 ### 7. No security response headers
 
 The site sends no `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, or `Referrer-Policy`.
 
 **Fix:** add a `headers` section to `firebase.json`. A CSP for an Angular and Firebase app needs some care, so start with the three simple headers and add the CSP separately.
+
+**Status:** partly fixed on 2026-11-28. `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` are set in `firebase.json`. Still open: the `Content-Security-Policy`.
 
 ### 8. Pull request previews use the production backend
 
@@ -82,6 +90,8 @@ Previews are built with the production web config, so preview sites point at the
 The environment file step puts `${{ secrets.* }}` inside a `run:` block and an unquoted heredoc. GitHub substitutes the values into the script text before the shell runs, so a value containing `$`, a backtick, or a quote would be interpreted by the shell. The values are under the repository owner's control, so the practical risk is small, but this is the pattern GitHub's hardening guide warns against.
 
 **Fix:** pass the values through `env:` and write the file from environment variables. Finding 11 removes the step altogether.
+
+**Status:** fixed on 2026-11-28. Both workflows pass the values through `env:`. The step itself remains until finding 11 is done.
 
 ### 10. API key restrictions and App Check are unverified
 
@@ -110,6 +120,8 @@ Separately, `@angular/fire` is pinned to a release candidate, `^22.0.0-rc.0`.
 Two quick pushes to `main` run two deploys in parallel, and the older one can finish last. Markdown-only changes also trigger a full deploy.
 
 **Fix:** add a `concurrency:` group to the merge workflow, and a `paths-ignore` for `docs/**` and `*.md`.
+
+**Status:** fixed on 2026-11-28. The merge workflow has a `deploy-live` concurrency group and ignores pushes that change only `docs/**` or `**.md`.
 
 ### 14. Leftover `.gitignore` entry
 
